@@ -2,9 +2,14 @@
 {
     public class Definition
     {
-        public int Id;
-        public required Word Word;
-        public required Language Language;
-        public required string DefinitionText;
+        public int Id { get; set; }
+
+        public int WordId { get; set; }
+        public required Word Word { get; set; }
+
+        public int LanguageId { get; set; }
+        public required Language Language { get; set; }
+
+        public required string DefinitionText { get; set; }
     }
 }

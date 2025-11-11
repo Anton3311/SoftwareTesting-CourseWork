@@ -11,6 +11,7 @@ namespace DataModel.Repository
                 .AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>))
                 .AddTransient<ILanguageRepository, LanguageRepository>()
                 .AddTransient<IWordRepository, WordRepository>()
+                .AddTransient<IDefinitionRepository, DefinitionRepository>()
                 .AddTransient<ITranslationRepository, TranslationRepository>();
         }
     }

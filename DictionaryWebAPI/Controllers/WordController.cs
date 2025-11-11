@@ -38,10 +38,10 @@ namespace DictionaryWebAPI.Controllers
             return Ok(_mapper.Map<WordOutputDto>(word));
         }
  
-        [HttpPost("{gender?}/{partOfSpeech}")]
-        public async Task<ActionResult> CreateWord(WordGender? gender, PartOfSpeech partOfSpeech)
+        [HttpPost("{partOfSpeech}")]
+        public async Task<ActionResult> CreateWord(PartOfSpeech partOfSpeech)
         {
-            Word word = new Word { Gender = gender, PartOfSpeech = partOfSpeech };
+            Word word = new Word { PartOfSpeech = partOfSpeech };
             await _wordRepository.AddAsync(word);
             return Created();
         }
@@ -60,8 +60,8 @@ namespace DictionaryWebAPI.Controllers
             return Ok();
         }
 
-        [HttpPatch("{id:int}/{wordGender?}/{partOfSpeech}")]
-        public async Task<ActionResult> UpdateWord(int id, WordGender? wordGender, PartOfSpeech partOfSpeech)
+        [HttpPatch("{id:int}/{partOfSpeech}")]
+        public async Task<ActionResult> UpdateWord(int id, PartOfSpeech partOfSpeech)
         {
             Word? word = await _wordRepository.FindAsync(id);
             if (word == null)
@@ -69,7 +69,6 @@ namespace DictionaryWebAPI.Controllers
                 return NotFound();
             }
 
-            word.Gender = wordGender;
             word.PartOfSpeech = partOfSpeech;
 
             await _wordRepository.UpdateAsync(word);

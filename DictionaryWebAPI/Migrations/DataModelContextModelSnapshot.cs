@@ -16,6 +16,32 @@ namespace DictionaryWebAPI.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
 
+            modelBuilder.Entity("DataModel.Entities.Definition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DefinitionText")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LanguageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WordId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("WordId");
+
+                    b.ToTable("Definition");
+                });
+
             modelBuilder.Entity("DataModel.Entities.Language", b =>
                 {
                     b.Property<int>("Id")
@@ -67,15 +93,31 @@ namespace DictionaryWebAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("Gender")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("PartOfSpeech")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
                     b.ToTable("Word");
+                });
+
+            modelBuilder.Entity("DataModel.Entities.Definition", b =>
+                {
+                    b.HasOne("DataModel.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Entities.Word", "Word")
+                        .WithMany()
+                        .HasForeignKey("WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Language");
+
+                    b.Navigation("Word");
                 });
 
             modelBuilder.Entity("DataModel.Entities.Translation", b =>
