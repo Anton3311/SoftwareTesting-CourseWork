@@ -34,6 +34,23 @@ namespace DictionaryWebAPI.Migrations
 
                     b.ToTable("Language");
                 });
+
+            modelBuilder.Entity("DataModel.Entities.Word", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Gender")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PartOfSpeech")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Word");
+                });
 #pragma warning restore 612, 618
         }
     }

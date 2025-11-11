@@ -9,7 +9,8 @@ namespace DataModel.Repository
         {
             return services
                 .AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>))
-                .AddTransient<ILanguageRepository, LanguageRepository>();
+                .AddTransient<ILanguageRepository, LanguageRepository>()
+                .AddTransient<IWordRepository, WordRepository>();
         }
     }
 }

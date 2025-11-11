@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DictionaryWebAPI.Controllers
 {
     [ApiController]
-    [Route("api/translation")]
+    [Route("api/[controller]")]
     public class TranslationController : ControllerBase
     {
         

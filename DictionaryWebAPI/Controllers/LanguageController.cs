@@ -2,14 +2,13 @@
 using DataModel.Entities;
 using DataModel.Repository.Contracts;
 using Dtos.Language;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace DictionaryWebAPI.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     public class LanguageController : ControllerBase
     {
         private readonly IMapper _mapper;
