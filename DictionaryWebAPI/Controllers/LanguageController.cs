@@ -7,5 +7,10 @@ namespace DictionaryWebAPI.Controllers
     [ApiController]
     public class LanguageController : ControllerBase
     {
+        [HttpPut("{languageCode}")]
+        public ActionResult CreateLanguage(string languageCode)
+        {
+            return Ok();
+        }
     }
 }
