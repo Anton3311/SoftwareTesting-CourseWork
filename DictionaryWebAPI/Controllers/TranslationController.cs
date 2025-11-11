@@ -47,6 +47,11 @@ namespace DictionaryWebAPI.Controllers
             return Ok(_mapper.Map<TranslationOutputDto>(translation));
         }
 
+        private string CleanTranslatedWord(string word)
+        {
+            return word.Trim().ToLower();
+        }
+
         [HttpGet("{fromLang}/{toLang}/{word}")]
         public async Task<ActionResult> TranslateWord(string fromLang, string toLang, string word)
         {
@@ -62,8 +67,8 @@ namespace DictionaryWebAPI.Controllers
                 return NotFound("Destination language not found");
             }
 
-            string preparedWord = word;
-            Translation? translation = await _translationRepository.FindTranslationByTranslatedWordAndLanguage(sourceLanguage, preparedWord);
+            string cleanedWord = CleanTranslatedWord(word);
+            Translation? translation = await _translationRepository.FindTranslationByTranslatedWordAndLanguage(sourceLanguage, cleanedWord);
             if (translation == null)
             {
                 return NotFound("Requested word not found");
@@ -99,9 +104,23 @@ namespace DictionaryWebAPI.Controllers
                 return BadRequest("Already exists");
             }
 
-            Translation translation = new Translation { Language = language, Word = word, TranslatedWord = translatedWord };
+            string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);
+            Translation translation = new Translation { Language = language, Word = word, TranslatedWord = cleanedTranslatedWord };
             await _translationRepository.AddAsync(translation);
             return Created();
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult> DeleteTranslationById(int id)
+        {
+            Translation? translation = await _translationRepository.FindAsync(id);
+            if (translation == null)
+            {
+                return NotFound();
+            }
+
+            await _translationRepository.DeleteAsync(translation);
+            return Ok();
         }
     }
 }

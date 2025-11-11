@@ -4,3 +4,5 @@
 *.csproj.user
 packages
 *.db
+*.db-shm
+*.db-wal
