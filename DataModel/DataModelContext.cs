@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DataModel.Entities;
+using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 namespace DataModel

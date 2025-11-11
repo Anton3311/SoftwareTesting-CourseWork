@@ -2,7 +2,7 @@
 {
     public class LanguageOutputDto
     {
-        public int Id;
-        public required string LanguageCode;
+        public int Id { get; set; }
+        public required string LanguageCode { get; set; }
     }
 }

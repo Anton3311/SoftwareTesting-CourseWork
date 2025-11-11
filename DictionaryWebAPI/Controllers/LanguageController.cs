@@ -1,5 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using DataModel.Entities;
+using DataModel.Repository.Contracts;
+using Dtos.Language;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DictionaryWebAPI.Controllers
 {
@@ -7,9 +12,65 @@ namespace DictionaryWebAPI.Controllers
     [ApiController]
     public class LanguageController : ControllerBase
     {
-        [HttpPut("{languageCode}")]
-        public ActionResult CreateLanguage(string languageCode)
+        private readonly IMapper _mapper;
+        private readonly ILanguageRepository _languageRepo;
+
+        public LanguageController(IMapper mapper, ILanguageRepository languageRepo)
         {
+            _mapper = mapper;
+            _languageRepo = languageRepo;
+        }
+
+        [HttpPut("{languageCode}")]
+        public async Task<ActionResult> CreateLanguage(string languageCode)
+        {
+            Language language = new Language { LanguageCode = languageCode };
+            await _languageRepo.AddAsync(language);
+            return Created();
+        }
+
+        [HttpGet]
+        public Task<List<LanguageOutputDto>> GetAllLanguages()
+        {
+            return _mapper.ProjectTo<LanguageOutputDto>(_languageRepo.GetAll()).ToListAsync();
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult> GetLanguageById(int id)
+        {
+            Language? language = await _languageRepo.FindAsync(id);
+            if (language == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(_mapper.Map<LanguageOutputDto>(language));
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<ActionResult> DeleteLanguage(int id)
+        {
+            Language? language = await _languageRepo.FindAsync(id);
+            if (language == null)
+            {
+                return NotFound();
+            }
+
+            await _languageRepo.DeleteAsync(language);
+            return Ok();
+        }
+
+        [HttpPatch("{id:int}/{newCode}")]
+        public async Task<ActionResult> UpdateLanguage(int id, string newCode)
+        {
+            Language? language = await _languageRepo.FindAsync(id);
+            if (language == null)
+            {
+                return NotFound();
+            }
+
+            language.LanguageCode = newCode;
+            await _languageRepo.UpdateAsync(language);
             return Ok();
         }
     }
