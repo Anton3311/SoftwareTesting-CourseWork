@@ -20,7 +20,7 @@ namespace DictionaryWebAPI.Controllers
             _languageRepo = languageRepo;
         }
 
-        [HttpPut("{languageCode}")]
+        [HttpPost("{languageCode}")]
         public async Task<ActionResult> CreateLanguage(string languageCode)
         {
             Language language = new Language { LanguageCode = languageCode };

@@ -38,7 +38,7 @@ namespace DictionaryWebAPI.Controllers
             return Ok(_mapper.Map<WordOutputDto>(word));
         }
  
-        [HttpPut("{gender?}/{partOfSpeech}")]
+        [HttpPost("{gender?}/{partOfSpeech}")]
         public async Task<ActionResult> CreateWord(WordGender? gender, PartOfSpeech partOfSpeech)
         {
             Word word = new Word { Gender = gender, PartOfSpeech = partOfSpeech };
