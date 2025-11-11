@@ -110,6 +110,22 @@ namespace DictionaryWebAPI.Controllers
             return Created();
         }
 
+        [HttpPatch("{id:int}/{translatedWord}")]
+        public async Task<ActionResult> CreateTranslation(int id, string translatedWord)
+        {
+            Translation? translation = await _translationRepository.FindAsync(id);
+            if (translation == null)
+            {
+                return BadRequest("Already exists");
+            }
+
+            string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);
+            translation.TranslatedWord = cleanedTranslatedWord;
+            
+            await _translationRepository.UpdateAsync(translation);
+            return Created();
+        }
+
         [HttpDelete("{id:int}")]
         public async Task<ActionResult> DeleteTranslationById(int id)
         {
