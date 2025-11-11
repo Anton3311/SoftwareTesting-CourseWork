@@ -35,6 +35,32 @@ namespace DictionaryWebAPI.Migrations
                     b.ToTable("Language");
                 });
 
+            modelBuilder.Entity("DataModel.Entities.Translation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LanguageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TranslatedWord")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WordId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("WordId");
+
+                    b.ToTable("Translation");
+                });
+
             modelBuilder.Entity("DataModel.Entities.Word", b =>
                 {
                     b.Property<int>("Id")
@@ -50,6 +76,25 @@ namespace DictionaryWebAPI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Word");
+                });
+
+            modelBuilder.Entity("DataModel.Entities.Translation", b =>
+                {
+                    b.HasOne("DataModel.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Entities.Word", "Word")
+                        .WithMany()
+                        .HasForeignKey("WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Language");
+
+                    b.Navigation("Word");
                 });
 #pragma warning restore 612, 618
         }

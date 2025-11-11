@@ -8,19 +8,14 @@ namespace DataModel.Entities
 {
     public class Translation
     {
-        public int Id;
-        public required string TranslatedWord;
+        public int Id { get; set; }
 
-        public int SourceWordId;
-        public required Word SourceWord;
-        
-        public int DestinationWordId;
-        public required Word DestinationWord;
+        public int WordId { get; set; }
+        public required Word Word { get; set; }
 
-        public int SourceLanguageId;
-        public required Language SourceLanguage;
+        public int LanguageId { get; set; }
+        public required Language Language { get; set; }
 
-        public int DestinationLanguageId;
-        public required Language DestinationLanguage;
+        public required string TranslatedWord { get; set; }
     }
 }
