@@ -116,5 +116,25 @@ namespace WebAPITests
 
             await Assert.ThrowsAsync<EntityNotFoundException>(action);
         }
+
+        [Fact]
+        public async Task TranslateWordBackAndForth()
+        {
+            SetupDefaultTranslationService();
+
+            Language languageA = (await _languageRepository.FindAsync(0))!;
+            Language languageB = (await _languageRepository.FindAsync(1))!;
+
+            string wordToTranslate = "a";
+
+            // Act
+
+            Translation translation = await _translationService.TranslateWord(languageA, languageB, wordToTranslate);
+            Translation finalTranslation = await _translationService.TranslateWord(languageB, languageA, translation.TranslatedWord);
+
+            // Assert
+
+            Assert.Equal(wordToTranslate, finalTranslation.TranslatedWord);
+        }
     }
 }
