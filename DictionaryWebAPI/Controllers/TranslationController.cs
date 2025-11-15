@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using DataModel.Entities;
 using DataModel.Repository.Contracts;
+using DataModel.Services;
+using DataModel.Services.Exceptions;
 using Dtos.Translation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +20,8 @@ namespace DictionaryWebAPI.Controllers
         private readonly IWordRepository _wordRepository;
         private readonly ILanguageRepository _languageRepository;
 
+        private readonly TranslationService _translationService;
+
         public TranslationController(IMapper mapper,
             ITranslationRepository translationRepository,
             IWordRepository wordRepository,
@@ -27,6 +31,8 @@ namespace DictionaryWebAPI.Controllers
             _translationRepository = translationRepository;
             _wordRepository = wordRepository;
             _languageRepository = languageRepository;
+
+            _translationService = new TranslationService(_languageRepository, _wordRepository, _translationRepository);
         }
 
         [HttpGet]
@@ -47,11 +53,6 @@ namespace DictionaryWebAPI.Controllers
             return Ok(_mapper.Map<TranslationOutputDto>(translation));
         }
 
-        private string CleanTranslatedWord(string word)
-        {
-            return word.Trim().ToLower();
-        }
-
         [HttpGet("{fromLang}/{toLang}/{word}")]
         public async Task<ActionResult> TranslateWord(string fromLang, string toLang, string word)
         {
@@ -67,20 +68,15 @@ namespace DictionaryWebAPI.Controllers
                 return NotFound("Destination language not found");
             }
 
-            string cleanedWord = CleanTranslatedWord(word);
-            Translation? translation = await _translationRepository.FindTranslationByTranslatedWordAndLanguage(sourceLanguage, cleanedWord);
-            if (translation == null)
+            try
             {
-                return NotFound("Requested word not found");
+                Translation? translation = await _translationService.TranslateWord(sourceLanguage, destinationLanguage, word);
+                return Ok(_mapper.Map<TranslationOutputDto>(translation));
             }
-
-            Translation? finalTranslation = await _translationRepository.FindTranslationByWordAndLanguage(destinationLanguage, translation.Word);
-            if (finalTranslation == null)
+            catch (EntityNotFoundException e)
             {
-                return NotFound("Translation not found");
+                return NotFound(e.Message);
             }
-
-            return Ok(_mapper.Map<TranslationOutputDto>(finalTranslation));
         }
 
         [HttpPost("{langId}/{wordId}/{translatedWord}")]
@@ -98,32 +94,28 @@ namespace DictionaryWebAPI.Controllers
                 return NotFound("word not found");
             }
 
-            Translation? existingTranslation = await _translationRepository.FindTranslationByWordAndLanguage(language, word);
-            if (existingTranslation != null)
+            try
             {
-                return BadRequest("Already exists");
+                await _translationService.CreateTranslation(language, word, translatedWord);
+                return Created();
             }
-
-            string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);
-            Translation translation = new Translation { Language = language, Word = word, TranslatedWord = cleanedTranslatedWord };
-            await _translationRepository.AddAsync(translation);
-            return Created();
+            catch (EntityAlreadyExistsException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
 
         [HttpPatch("{id:int}/{translatedWord}")]
-        public async Task<ActionResult> CreateTranslation(int id, string translatedWord)
+        public async Task<ActionResult> UpdateTranslation(int id, string translatedWord)
         {
             Translation? translation = await _translationRepository.FindAsync(id);
             if (translation == null)
             {
-                return BadRequest("Already exists");
+                return NotFound("Translation not found");
             }
 
-            string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);
-            translation.TranslatedWord = cleanedTranslatedWord;
-            
-            await _translationRepository.UpdateAsync(translation);
-            return Created();
+            await _translationService.UpdateTranslation(translation, translatedWord);
+            return Ok();
         }
 
         [HttpDelete("{id:int}")]
