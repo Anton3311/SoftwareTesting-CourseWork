@@ -69,7 +69,7 @@ namespace WebAPITests
 
             // Act
 
-            Translation? translationResult = await _translationService.TranslateWord(languageA, languageB, "a");
+            Translation translationResult = await _translationService.TranslateWord(languageA, languageB, "a");
 
             // Assert
 

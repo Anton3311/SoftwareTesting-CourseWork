@@ -49,7 +49,7 @@ namespace DataModel.Services
             return translation;
         }
 
-        public async Task<Translation?> TranslateWord(Language sourceLanguage, Language destinationLanguage, string word)
+        public async Task<Translation> TranslateWord(Language sourceLanguage, Language destinationLanguage, string word)
         {
             string cleanedWord = CleanTranslatedWord(word);
             Translation? translation = await _translationRepository.FindTranslationByTranslatedWordAndLanguage(sourceLanguage, cleanedWord);

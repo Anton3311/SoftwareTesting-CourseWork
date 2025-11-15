@@ -70,7 +70,7 @@ namespace DictionaryWebAPI.Controllers
 
             try
             {
-                Translation? translation = await _translationService.TranslateWord(sourceLanguage, destinationLanguage, word);
+                Translation translation = await _translationService.TranslateWord(sourceLanguage, destinationLanguage, word);
                 return Ok(_mapper.Map<TranslationOutputDto>(translation));
             }
             catch (EntityNotFoundException e)
