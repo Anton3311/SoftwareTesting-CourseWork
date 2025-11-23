@@ -173,5 +173,61 @@ namespace WebAPITests
             _translationRepository.Verify(r => r.FindTranslationByWordAndLanguage(language, word), Times.Once);
             _translationRepository.Verify(r => r.AddAsync(It.IsAny<Translation>()), Times.Never);
         }
+
+        [Fact]
+        public void TestCleaningOfTranslatedWord()
+        {
+            // Arrange
+            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
+
+            string targetWord = "  Word ";
+
+            // Act
+
+            string cleanedWord = _translationService.CleanTranslatedWord(targetWord);
+
+            // Assert
+
+            Assert.Equal("word", cleanedWord);
+        }
+
+        [Fact]
+        public void TestInvalidWordTranslation()
+        {
+            // Arrange
+            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
+
+            string targetWord = "  Word123,./<>!@#$%^&*()[]{} ";
+
+            // Act
+
+            Func<string> action = () => _translationService.CleanTranslatedWord(targetWord);
+
+            // Assert
+
+            Assert.Throws<FormatException>(action);
+        }
+
+        [Fact]
+        public async Task TestCreationOfEmptyTranslationFails()
+        {
+            // Arrange
+
+            Language language = new Language { Id = 1, LanguageCode = "lang" };
+            Word word = new Word { Id = 1, PartOfSpeech = PartOfSpeech.Noun };
+
+            _languageRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(language);
+            _wordRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(word);
+
+            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
+
+            // Act
+
+            Func<Task> action = async () => await _translationService.CreateTranslation(language, word, " ");
+
+            // Assert
+
+            await Assert.ThrowsAsync<ArgumentException>(action);
+        }
     }
 }
