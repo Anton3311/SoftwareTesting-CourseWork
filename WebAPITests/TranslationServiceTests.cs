@@ -56,7 +56,7 @@ namespace WebAPITests
         }
 
         [Fact]
-        public async Task TranslateKnownWord()
+        public async Task TestTranslationOfKnownWord()
         {
             // Arrange
 
@@ -76,8 +76,12 @@ namespace WebAPITests
             Assert.Equal(translationB, translationResult);
         }
 
+        /// <summary>
+        /// Tests that when trying to translate an unknown word an EntityNotFoundException is thrown.
+        /// </summary>
+        /// <returns></returns>
         [Fact]
-        public async Task TranslateUnknownWord()
+        public async Task TestTranslationOfUnknownWord()
         {
             // Arrange
 
@@ -97,8 +101,12 @@ namespace WebAPITests
             await Assert.ThrowsAsync<EntityNotFoundException>(action);
         }
 
+        /// <summary>
+        /// Tests that when there is no translation a for given word and language, the service throws `EntityNotFoundException`
+        /// </summary>
+        /// <returns></returns>
         [Fact]
-        public async Task TranslateUntranslatedWord()
+        public async Task TestTranslationOfUntranslatedWord()
         {
             // Arrange
 
@@ -117,8 +125,12 @@ namespace WebAPITests
             await Assert.ThrowsAsync<EntityNotFoundException>(action);
         }
 
+        /// <summary>
+        /// Tests that the translation to a different language and then back to the original doesn't change the word.
+        /// </summary>
+        /// <returns></returns>
         [Fact]
-        public async Task TranslateWordBackAndForth()
+        public async Task TestBackAndForthTranslation()
         {
             SetupDefaultTranslationService();
 
