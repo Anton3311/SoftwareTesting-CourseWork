@@ -8,25 +8,21 @@ namespace WebAPITests
 {
     public class TranslationServiceTests
     {
-        private ILanguageRepository _languageRepository;
-        private IWordRepository _wordRepository;
-        private ITranslationRepository _translationRepository;
+        private Mock<ILanguageRepository> _languageRepository = new();
+        private Mock<IWordRepository> _wordRepository = new();
+        private Mock<ITranslationRepository> _translationRepository = new();
 
         private TranslationService _translationService;
 
         private void SetupDefaultTranslationService()
         {
-            Mock<ILanguageRepository> languageRepository = new();
-            Mock<IWordRepository> wordRepository = new();
-            Mock<ITranslationRepository> translationRepository = new();
-
             Language languageA = new Language { Id = 0, LanguageCode = "a" };
             Language languageB = new Language { Id = 1, LanguageCode = "b" };
             Language languageC = new Language { Id = 2, LanguageCode = "c" };
 
-            languageRepository.Setup(r => r.FindAsync(0)).ReturnsAsync(languageA);
-            languageRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(languageB);
-            languageRepository.Setup(r => r.FindAsync(2)).ReturnsAsync(languageC);
+            _languageRepository.Setup(r => r.FindAsync(0)).ReturnsAsync(languageA);
+            _languageRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(languageB);
+            _languageRepository.Setup(r => r.FindAsync(2)).ReturnsAsync(languageC);
 
             Word word = new Word { Id = 0, PartOfSpeech = PartOfSpeech.Noun };
             Word word2 = new Word { Id = 1, PartOfSpeech = PartOfSpeech.Noun };
@@ -35,24 +31,20 @@ namespace WebAPITests
             Translation translationB = new Translation { Id = 1, Language = languageB, TranslatedWord = "b", Word = word, };
             Translation translationC = new Translation { Id = 2, Language = languageC, TranslatedWord = "c", Word = word2, };
 
-            wordRepository.Setup(r => r.FindAsync(0)).ReturnsAsync(word);
+            _wordRepository.Setup(r => r.FindAsync(0)).ReturnsAsync(word);
 
-            translationRepository.Setup(r => r.FindAsync(0)).ReturnsAsync(translationA);
-            translationRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(translationB);
+            _translationRepository.Setup(r => r.FindAsync(0)).ReturnsAsync(translationA);
+            _translationRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(translationB);
 
-            translationRepository.Setup(r => r.FindTranslationByTranslatedWordAndLanguage(languageA, "a")).ReturnsAsync(translationA);
-            translationRepository.Setup(r => r.FindTranslationByTranslatedWordAndLanguage(languageB, "b")).ReturnsAsync(translationB);
-            translationRepository.Setup(r => r.FindTranslationByTranslatedWordAndLanguage(languageC, "c")).ReturnsAsync(translationC);
+            _translationRepository.Setup(r => r.FindTranslationByTranslatedWordAndLanguage(languageA, "a")).ReturnsAsync(translationA);
+            _translationRepository.Setup(r => r.FindTranslationByTranslatedWordAndLanguage(languageB, "b")).ReturnsAsync(translationB);
+            _translationRepository.Setup(r => r.FindTranslationByTranslatedWordAndLanguage(languageC, "c")).ReturnsAsync(translationC);
 
-            translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(languageA, word)).ReturnsAsync(translationA);
-            translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(languageB, word)).ReturnsAsync(translationB);
-            translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(languageC, word2)).ReturnsAsync(translationC);
+            _translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(languageA, word)).ReturnsAsync(translationA);
+            _translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(languageB, word)).ReturnsAsync(translationB);
+            _translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(languageC, word2)).ReturnsAsync(translationC);
 
-            _languageRepository = languageRepository.Object;
-            _wordRepository = wordRepository.Object;
-            _translationRepository = translationRepository.Object;
-
-            _translationService = new(languageRepository.Object, wordRepository.Object, translationRepository.Object);
+            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
         }
 
         [Fact]
@@ -62,10 +54,10 @@ namespace WebAPITests
 
             SetupDefaultTranslationService();
 
-            Language languageA = (await _languageRepository.FindAsync(0))!;
-            Language languageB = (await _languageRepository.FindAsync(1))!;
+            Language languageA = (await _languageRepository.Object.FindAsync(0))!;
+            Language languageB = (await _languageRepository.Object.FindAsync(1))!;
 
-            Translation translationB = (await _translationRepository.FindAsync(1))!;
+            Translation translationB = (await _translationRepository.Object.FindAsync(1))!;
 
             // Act
 
@@ -87,10 +79,10 @@ namespace WebAPITests
 
             SetupDefaultTranslationService();
 
-            Language languageA = (await _languageRepository.FindAsync(0))!;
-            Language languageB = (await _languageRepository.FindAsync(1))!;
+            Language languageA = (await _languageRepository.Object.FindAsync(0))!;
+            Language languageB = (await _languageRepository.Object.FindAsync(1))!;
 
-            Translation translationB = (await _translationRepository.FindAsync(1))!;
+            Translation translationB = (await _translationRepository.Object.FindAsync(1))!;
             
             // Act
 
@@ -112,9 +104,9 @@ namespace WebAPITests
 
             SetupDefaultTranslationService();
 
-            Language languageA = (await _languageRepository.FindAsync(0))!;
-            Language languageB = (await _languageRepository.FindAsync(1))!;
-            Language languageC = (await _languageRepository.FindAsync(2))!;
+            Language languageA = (await _languageRepository.Object.FindAsync(0))!;
+            Language languageB = (await _languageRepository.Object.FindAsync(1))!;
+            Language languageC = (await _languageRepository.Object.FindAsync(2))!;
 
             // Act
 
@@ -134,8 +126,8 @@ namespace WebAPITests
         {
             SetupDefaultTranslationService();
 
-            Language languageA = (await _languageRepository.FindAsync(0))!;
-            Language languageB = (await _languageRepository.FindAsync(1))!;
+            Language languageA = (await _languageRepository.Object.FindAsync(0))!;
+            Language languageB = (await _languageRepository.Object.FindAsync(1))!;
 
             string wordToTranslate = "a";
 
