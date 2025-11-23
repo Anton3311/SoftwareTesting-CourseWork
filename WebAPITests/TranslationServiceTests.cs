@@ -140,5 +140,38 @@ namespace WebAPITests
 
             Assert.Equal(wordToTranslate, finalTranslation.TranslatedWord);
         }
+
+        [Fact]
+        public async Task TestCreationOfAlreadyExistingTranslation()
+        {
+            // Arrange
+
+            Language language = new Language { Id = 1, LanguageCode = "lang" };
+            Word word = new Word { Id = 1, PartOfSpeech = PartOfSpeech.Noun };
+            Translation existingTranslation = new Translation
+            {
+                Id = 1,
+                Language = language,
+                TranslatedWord = "word",
+                Word = word
+            };
+
+            _languageRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(language);
+            _wordRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(word);
+            _translationRepository.Setup(r => r.FindTranslationByWordAndLanguage(language, word)).ReturnsAsync(existingTranslation);
+
+            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
+
+            // Act
+
+            Func<Task> action = async () => await _translationService.CreateTranslation(language, word, "other");
+
+            // Assert
+
+            await Assert.ThrowsAsync<EntityAlreadyExistsException>(action);
+
+            _translationRepository.Verify(r => r.FindTranslationByWordAndLanguage(language, word), Times.Once);
+            _translationRepository.Verify(r => r.AddAsync(It.IsAny<Translation>()), Times.Never);
+        }
     }
 }
