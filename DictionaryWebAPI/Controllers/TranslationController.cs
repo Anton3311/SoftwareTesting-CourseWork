@@ -79,6 +79,7 @@ namespace DictionaryWebAPI.Controllers
             }
         }
 
+        // TODO: Replace `NotFound` with `BadRequest`
         [HttpPost("{langId}/{wordId}/{translatedWord}")]
         public async Task<ActionResult> CreateTranslation(int langId, int wordId, string translatedWord)
         {
@@ -91,7 +92,7 @@ namespace DictionaryWebAPI.Controllers
             Word? word = await _wordRepository.FindAsync(wordId);
             if (word == null)
             {
-                return NotFound("word not found");
+                return NotFound("Word not found");
             }
 
             try

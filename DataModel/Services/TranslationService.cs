@@ -24,7 +24,7 @@ namespace DataModel.Services
             _translationRepository = translationRepository;
         }
 
-        public string CleanTranslatedWord(string word)
+        public static string CleanTranslatedWord(string word)
         {
             return word.Trim().ToLower();
         }

@@ -1,4 +1,5 @@
 ﻿using DataModel.Repository.Contracts;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataModel.Repository
 {
@@ -20,6 +21,12 @@ namespace DataModel.Repository
         public virtual Task DeleteAsync(TEntity entity)
         {
             _context.Set<TEntity>().Remove(entity);
+            return _context.SaveChangesAsync();
+        }
+
+        public virtual Task DeleteAllAsync()
+        {
+            _context.Set<TEntity>().ExecuteDelete();
             return _context.SaveChangesAsync();
         }
 

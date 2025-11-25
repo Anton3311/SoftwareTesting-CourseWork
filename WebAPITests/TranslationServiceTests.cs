@@ -178,13 +178,11 @@ namespace WebAPITests
         public void TestCleaningOfTranslatedWord()
         {
             // Arrange
-            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
-
             string targetWord = "  Word ";
 
             // Act
 
-            string cleanedWord = _translationService.CleanTranslatedWord(targetWord);
+            string cleanedWord = TranslationService.CleanTranslatedWord(targetWord);
 
             // Assert
 
@@ -195,13 +193,11 @@ namespace WebAPITests
         public void TestInvalidWordTranslation()
         {
             // Arrange
-            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
-
             string targetWord = "  Word123,./<>!@#$%^&*()[]{} ";
 
             // Act
 
-            Func<string> action = () => _translationService.CleanTranslatedWord(targetWord);
+            Func<string> action = () => TranslationService.CleanTranslatedWord(targetWord);
 
             // Assert
 
