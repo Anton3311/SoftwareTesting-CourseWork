@@ -8,8 +8,8 @@ namespace DataModel.Entities.Configurations
         public void Configure(EntityTypeBuilder<Definition> builder)
         {
             builder.HasKey(e => e.Id);
-            builder.HasOne(e => e.Word).WithMany();
-            builder.HasOne(e => e.Language).WithMany();
+            builder.HasOne(e => e.Word).WithMany().OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(e => e.Language).WithMany().OnDelete(DeleteBehavior.Restrict);
             builder.Property(e => e.DefinitionText).IsRequired().HasMaxLength(256);
         }
     }

@@ -11,8 +11,8 @@ namespace DataModel.Entities.Configurations
 
             builder.Property(e => e.TranslatedWord).IsRequired().HasMaxLength(128);
 
-            builder.HasOne(e => e.Word).WithMany().IsRequired();
-            builder.HasOne(e => e.Language).WithMany().IsRequired();
+            builder.HasOne(e => e.Word).WithMany().IsRequired().OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(e => e.Language).WithMany().IsRequired().OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
