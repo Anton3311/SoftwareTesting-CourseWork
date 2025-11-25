@@ -79,20 +79,19 @@ namespace DictionaryWebAPI.Controllers
             }
         }
 
-        // TODO: Replace `NotFound` with `BadRequest`
         [HttpPost("{langId}/{wordId}/{translatedWord}")]
         public async Task<ActionResult> CreateTranslation(int langId, int wordId, string translatedWord)
         {
             Language? language = await _languageRepository.FindAsync(langId);
             if (language == null)
             {
-                return NotFound("Language not found");
+                return BadRequest("Language not found");
             }
 
             Word? word = await _wordRepository.FindAsync(wordId);
             if (word == null)
             {
-                return NotFound("Word not found");
+                return BadRequest("Word not found");
             }
 
             try
@@ -129,6 +128,13 @@ namespace DictionaryWebAPI.Controllers
             }
 
             await _translationRepository.DeleteAsync(translation);
+            return Ok();
+        }
+
+        [HttpDelete]
+        public async Task<ActionResult> DeleteAllTranslations()
+        {
+            await _translationRepository.DeleteAllAsync();
             return Ok();
         }
     }
