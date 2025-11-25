@@ -60,6 +60,13 @@ namespace DictionaryWebAPI.Controllers
             return Ok();
         }
 
+        [HttpDelete]
+        public async Task<ActionResult> DeleteAllWords()
+        {
+            await _wordRepository.DeleteAllAsync();
+            return Ok();
+        }
+
         [HttpPatch("{id:int}/{partOfSpeech}")]
         public async Task<ActionResult> UpdateWord(int id, PartOfSpeech partOfSpeech)
         {
