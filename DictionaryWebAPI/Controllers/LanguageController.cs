@@ -40,7 +40,7 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepo.FindAsync(id);
             if (language == null)
             {
-                return NotFound();
+                return NotFound("Language not found");
             }
 
             return Ok(_mapper.Map<LanguageOutputDto>(language));
@@ -52,10 +52,17 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepo.FindAsync(id);
             if (language == null)
             {
-                return NotFound();
+                return NotFound("Language not found");
             }
 
             await _languageRepo.DeleteAsync(language);
+            return Ok();
+        }
+
+        [HttpDelete]
+        public async Task<ActionResult> DeleteAllLanguages()
+        {
+            await _languageRepo.DeleteAllAsync();
             return Ok();
         }
 
@@ -65,7 +72,7 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepo.FindAsync(id);
             if (language == null)
             {
-                return NotFound();
+                return NotFound("Language not found");
             }
 
             language.LanguageCode = newCode;
