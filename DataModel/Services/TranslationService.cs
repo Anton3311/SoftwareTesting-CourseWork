@@ -32,7 +32,7 @@ namespace DataModel.Services
         public async Task<Translation> CreateTranslation(Language language, Word word, string translatedWord)
         {
             string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);
-            Translation? existingTranslation = await _translationRepository.FindTranslationByTranslatedWordAndLanguage(language, cleanedTranslatedWord);
+            Translation? existingTranslation = await _translationRepository.FindTranslationByWordAndLanguage(language, word);
             if (existingTranslation != null)
             {
                 throw new EntityAlreadyExistsException("Translation already exists");
