@@ -32,6 +32,11 @@ namespace DataModel.Services
         public async Task<Translation> CreateTranslation(Language language, Word word, string translatedWord)
         {
             string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);
+            if (cleanedTranslatedWord.Length == 0)
+            {
+                throw new ArgumentException("Translated word turned out to be an empty string after removing whitespace", nameof(translatedWord));
+            }
+
             Translation? existingTranslation = await _translationRepository.FindTranslationByWordAndLanguage(language, word);
             if (existingTranslation != null)
             {
