@@ -10,7 +10,7 @@ namespace WebAPITests
         private Mock<ILanguageRepository> _languageRepository = new();
 
         [Fact]
-        public void TestLanguageCreationSucceedsWithValidLangCode()
+        public async Task TestLanguageCreationSucceedsWithValidLangCode()
         {
             // Arrange
 
@@ -18,7 +18,7 @@ namespace WebAPITests
 
             // Act
 
-            Language language = languageService.CreateLanguage("en");
+            Language language = await languageService.CreateLanguage("en");
 
             // Assert
 
@@ -26,7 +26,7 @@ namespace WebAPITests
         }
 
         [Fact]
-        public void TestLanguageCreationFailsWithInvalidLangCode()
+        public async Task TestLanguageCreationFailsWithInvalidLangCode()
         {
             // Arrange
 
@@ -34,11 +34,11 @@ namespace WebAPITests
 
             // Act
 
-            Func<Language> action = () => languageService.CreateLanguage("invalid language code");
+            Func<Task<Language>> action = async () => await languageService.CreateLanguage("invalid language code");
 
             // Assert
 
-            Assert.Throws<InvalidDataException>(action);
+            await Assert.ThrowsAsync<ArgumentException>(action);
         }
     }
 }
