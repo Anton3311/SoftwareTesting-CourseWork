@@ -204,6 +204,28 @@ namespace WebAPITests
             Assert.False(isValid);
         }
 
+        [Fact]
+        public async Task TestTranslationCreationWithInvalidWord()
+        {
+            // Arrange
+            string targetWord = "  Word123,./<>!@#$%^&*()[]{} ";
+
+            Language language = new Language { Id = 1, LanguageCode = "lang" };
+            Word word = new Word { Id = 1, PartOfSpeech = PartOfSpeech.Noun };
+
+            _languageRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(language);
+            _wordRepository.Setup(r => r.FindAsync(1)).ReturnsAsync(word);
+            _translationService = new(_languageRepository.Object, _wordRepository.Object, _translationRepository.Object);
+
+            // Act
+
+            Func<Task<Translation>> action = async () => await _translationService.CreateTranslation(language, word, targetWord);
+
+            // Assert
+
+            await Assert.ThrowsAsync<ArgumentException>(action);
+        }
+
         [Theory]
         [InlineData("o'clock")]
         [InlineData("runner-up")]
