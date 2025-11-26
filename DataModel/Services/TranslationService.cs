@@ -31,7 +31,15 @@ namespace DataModel.Services
 
         public static bool VerifyTranslatedWordFormat(string word)
         {
-            throw new NotImplementedException();
+            foreach (char c in word)
+            {
+                if (!char.IsLetter(c) && c != '-' && c != '\'')
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public async Task<Translation> CreateTranslation(Language language, Word word, string translatedWord)
@@ -40,6 +48,11 @@ namespace DataModel.Services
             if (cleanedTranslatedWord.Length == 0)
             {
                 throw new ArgumentException("Translated word turned out to be an empty string after removing whitespace", nameof(translatedWord));
+            }
+
+            if (!VerifyTranslatedWordFormat(cleanedTranslatedWord))
+            {
+                throw new ArgumentException("Translated word doesn't match the format. Only letters, - and ' are allowed.", nameof(translatedWord));
             }
 
             Translation? existingTranslation = await _translationRepository.FindTranslationByWordAndLanguage(language, word);
