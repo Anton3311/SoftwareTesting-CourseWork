@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DataModel.Entities;
 using DataModel.Repository.Contracts;
+using DataModel.Services;
 using Dtos.Language;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,19 +14,28 @@ namespace DictionaryWebAPI.Controllers
     {
         private readonly IMapper _mapper;
         private readonly ILanguageRepository _languageRepo;
+        private LanguageService _languageService;
 
         public LanguageController(IMapper mapper, ILanguageRepository languageRepo)
         {
             _mapper = mapper;
             _languageRepo = languageRepo;
+
+            _languageService = new(_languageRepo);
         }
 
         [HttpPost("{languageCode}")]
         public async Task<ActionResult> CreateLanguage(string languageCode)
         {
-            Language language = new Language { LanguageCode = languageCode };
-            await _languageRepo.AddAsync(language);
-            return Created();
+            try
+            {
+                await _languageService.CreateLanguage(languageCode);
+                return Created();
+            }
+            catch (ArgumentException e)
+            {
+                return BadRequest(e.Message);
+            }
         }
 
         [HttpGet]

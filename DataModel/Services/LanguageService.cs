@@ -1,5 +1,6 @@
 ﻿using DataModel.Entities;
 using DataModel.Repository.Contracts;
+using System.Globalization;
 
 namespace DataModel.Services
 {
@@ -12,9 +13,20 @@ namespace DataModel.Services
             _languageRepository = languageRepository;
         }
 
-        public Language CreateLanguage(string langCode)
+        public async Task<Language> CreateLanguage(string langCode)
         {
-            throw new NotImplementedException();
+            try
+            {
+                CultureInfo.GetCultureInfo(langCode);
+            }
+            catch (CultureNotFoundException e)
+            {
+                throw new ArgumentException("Invalid language code", nameof(langCode));
+            }
+
+            Language language = new Language { LanguageCode = langCode };
+            await _languageRepository.AddAsync(language);
+            return language;
         }
     }
 }
