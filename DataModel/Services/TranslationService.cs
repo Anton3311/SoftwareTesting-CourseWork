@@ -29,6 +29,11 @@ namespace DataModel.Services
             return word.Trim().ToLower();
         }
 
+        public static bool VerifyTranslatedWordFormat(string word)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task<Translation> CreateTranslation(Language language, Word word, string translatedWord)
         {
             string cleanedTranslatedWord = CleanTranslatedWord(translatedWord);

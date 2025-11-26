@@ -190,18 +190,32 @@ namespace WebAPITests
         }
 
         [Fact]
-        public void TestInvalidWordTranslation()
+        public void TestInvalidWordFormatVerification()
         {
             // Arrange
             string targetWord = "  Word123,./<>!@#$%^&*()[]{} ";
 
             // Act
 
-            Func<string> action = () => TranslationService.CleanTranslatedWord(targetWord);
+            bool isValid = TranslationService.VerifyTranslatedWordFormat(targetWord);
 
             // Assert
 
-            Assert.Throws<FormatException>(action);
+            Assert.False(isValid);
+        }
+
+        [Theory]
+        [InlineData("o'clock")]
+        [InlineData("runner-up")]
+        public void TestValidWordFormatVerification(string targetWord)
+        {
+            // Act
+
+            bool isValid = TranslationService.VerifyTranslatedWordFormat(targetWord);
+
+            // Assert
+
+            Assert.True(isValid);
         }
 
         [Fact]
