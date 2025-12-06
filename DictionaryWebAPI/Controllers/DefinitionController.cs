@@ -44,7 +44,7 @@ namespace DictionaryWebAPI.Controllers
             Definition? definition = await _definitionRepository.FindAsync(id);
             if (definition == null)
             {
-                return NotFound();
+                return NotFound(new ErrorResponse("Definition not found"));
             }
 
             return Ok(_mapper.Map<DefinitionOutputDto>(definition));
@@ -58,19 +58,19 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepository.FindByCodeAsync(langCode);
             if (language == null)
             {
-                return NotFound("Language not found");
+                return NotFound(new ErrorResponse("Language not found"));
             }
 
             Translation? translation = await _translationRepository.FindTranslationByTranslatedWordAndLanguage(language, cleanedWord);
             if (translation == null)
             {
-                return NotFound("Word not found");
+                return NotFound(new ErrorResponse("Word not found"));
             }
 
             Definition? definition = await _definitionRepository.FindDefinitionForWord(translation.Word, language);
             if (definition == null)
             {
-                return NotFound("Definition not found");
+                return NotFound(new ErrorResponse("Definition not found"));
             }
 
             return Ok(_mapper.Map<DefinitionOutputDto>(definition));
@@ -82,13 +82,13 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepository.FindByCodeAsync(langCode);
             if (language == null)
             {
-                return BadRequest("Language not found");
+                return BadRequest(new ErrorResponse("Language not found"));
             }
 
             Word? word = await _wordRepository.FindAsync(wordId);
             if (word == null)
             {
-                return BadRequest("Word not found");
+                return BadRequest(new ErrorResponse("Word not found"));
             }
 
             await _definitionRepository.AddAsync(new Definition { Word = word, Language = language, DefinitionText = definition });
@@ -101,19 +101,19 @@ namespace DictionaryWebAPI.Controllers
             Definition? definition = await _definitionRepository.FindAsync(id);
             if (definition == null)
             {
-                return BadRequest("Definition not found");
+                return BadRequest(new ErrorResponse("Definition not found"));
             }
 
             Language? language = await _languageRepository.FindByCodeAsync(langCode);
             if (language == null)
             {
-                return BadRequest("Language not found");
+                return BadRequest(new ErrorResponse("Language not found"));
             }
 
             Word? word = await _wordRepository.FindAsync(wordId);
             if (word == null)
             {
-                return BadRequest("Word not found");
+                return BadRequest(new ErrorResponse("Word not found"));
             }
 
             definition.Word = word;
@@ -137,7 +137,7 @@ namespace DictionaryWebAPI.Controllers
             Definition? definition = await _definitionRepository.FindAsync(id);
             if (definition == null)
             {
-                return NotFound("Definition not found");
+                return NotFound(new ErrorResponse("Definition not found"));
             }
 
             await _definitionRepository.DeleteAsync(definition);

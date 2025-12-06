@@ -47,7 +47,7 @@ namespace DictionaryWebAPI.Controllers
             Translation? translation = await _translationRepository.FindAsync(id);
             if (translation == null)
             {
-                return NotFound();
+                return NotFound(new ErrorResponse("Translation not found"));
             }
 
             return Ok(_mapper.Map<TranslationOutputDto>(translation));
@@ -59,13 +59,13 @@ namespace DictionaryWebAPI.Controllers
             Language? sourceLanguage = await _languageRepository.FindByCodeAsync(fromLang);
             if (sourceLanguage == null)
             {
-                return NotFound("Source language not found");
+                return NotFound(new ErrorResponse("Source language not found"));
             }
 
             Language? destinationLanguage = await _languageRepository.FindByCodeAsync(toLang);
             if (destinationLanguage == null)
             {
-                return NotFound("Destination language not found");
+                return NotFound(new ErrorResponse("Destination language not found"));
             }
 
             try
@@ -75,7 +75,7 @@ namespace DictionaryWebAPI.Controllers
             }
             catch (EntityNotFoundException e)
             {
-                return NotFound(e.Message);
+                return NotFound(new ErrorResponse(e.Message));
             }
         }
 
@@ -85,13 +85,13 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepository.FindAsync(langId);
             if (language == null)
             {
-                return BadRequest("Language not found");
+                return BadRequest(new ErrorResponse("Language not found"));
             }
 
             Word? word = await _wordRepository.FindAsync(wordId);
             if (word == null)
             {
-                return BadRequest("Word not found");
+                return BadRequest(new ErrorResponse("Word not found"));
             }
 
             try
@@ -101,7 +101,7 @@ namespace DictionaryWebAPI.Controllers
             }
             catch (EntityAlreadyExistsException e)
             {
-                return BadRequest(e.Message);
+                return BadRequest(new ErrorResponse(e.Message));
             }
         }
 
@@ -111,7 +111,7 @@ namespace DictionaryWebAPI.Controllers
             Translation? translation = await _translationRepository.FindAsync(id);
             if (translation == null)
             {
-                return NotFound("Translation not found");
+                return NotFound(new ErrorResponse("Translation not found"));
             }
 
             await _translationService.UpdateTranslation(translation, translatedWord);
@@ -124,7 +124,7 @@ namespace DictionaryWebAPI.Controllers
             Translation? translation = await _translationRepository.FindAsync(id);
             if (translation == null)
             {
-                return NotFound();
+                return NotFound(new ErrorResponse("Translation not found"));
             }
 
             await _translationRepository.DeleteAsync(translation);

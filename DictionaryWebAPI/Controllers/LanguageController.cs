@@ -34,7 +34,7 @@ namespace DictionaryWebAPI.Controllers
             }
             catch (ArgumentException e)
             {
-                return BadRequest(e.Message);
+                return BadRequest(new ErrorResponse(e.Message));
             }
         }
 
@@ -50,7 +50,7 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepo.FindAsync(id);
             if (language == null)
             {
-                return NotFound("Language not found");
+                return NotFound(new ErrorResponse("Language not found"));
             }
 
             return Ok(_mapper.Map<LanguageOutputDto>(language));
@@ -62,7 +62,7 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepo.FindAsync(id);
             if (language == null)
             {
-                return NotFound("Language not found");
+                return NotFound(new ErrorResponse("Language not found"));
             }
 
             await _languageRepo.DeleteAsync(language);
@@ -82,7 +82,7 @@ namespace DictionaryWebAPI.Controllers
             Language? language = await _languageRepo.FindAsync(id);
             if (language == null)
             {
-                return NotFound("Language not found");
+                return NotFound(new ErrorResponse("Language not found"));
             }
 
             language.LanguageCode = newCode;

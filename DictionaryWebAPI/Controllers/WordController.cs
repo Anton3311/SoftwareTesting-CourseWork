@@ -32,7 +32,7 @@ namespace DictionaryWebAPI.Controllers
             Word? word = await _wordRepository.FindAsync(id);
             if (word == null)
             {
-                return NotFound();
+                return NotFound(new ErrorResponse("Word not found"));
             }
 
             return Ok(_mapper.Map<WordOutputDto>(word));
@@ -52,7 +52,7 @@ namespace DictionaryWebAPI.Controllers
             Word? word = await _wordRepository.FindAsync(id);
             if (word == null)
             {
-                return NotFound();
+                return NotFound(new ErrorResponse("Word not found"));
             }
 
             await _wordRepository.DeleteAsync(word);
@@ -73,7 +73,7 @@ namespace DictionaryWebAPI.Controllers
             Word? word = await _wordRepository.FindAsync(id);
             if (word == null)
             {
-                return NotFound();
+                return NotFound(new ErrorResponse("Word not found"));
             }
 
             word.PartOfSpeech = partOfSpeech;
